@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Checker | CyberSathi</title>
+    <link rel="stylesheet" href="feature.css">
+</head>
+<body class="feature">
+<div id="topbar"></div>
+
+<main class="panel">
+    <h1>🔗 URL Checker</h1>
+    <p class="muted">Paste a website link to check it for phishing warning signs. The link is analysed on your device and is never opened.</p>
+
+    <form onsubmit="checkUrl(event)">
+        <input type="text" id="urlInput" placeholder="e.g. http://sbi-kyc-update.xyz/login" required>
+        <button type="submit" class="full">Check Link</button>
+    </form>
+
+    <div id="result"></div>
+</main>
+
+<script src="common.js"></script>
+<script src="tools.js"></script>
+<script src="app.js"></script>
+<script>
+    if (requireLogin()) renderTopbar("URL Checker");
+
+    function checkUrl(e) {
+        e.preventDefault();
+        trackUse("url");
+        renderAnalysis(document.getElementById("result"),
+            analyzeURL(document.getElementById("urlInput").value), "link");
+    }
+</script>
+</body>
+</html>

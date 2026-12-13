@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Score | CyberSathi</title>
+    <link rel="stylesheet" href="feature.css">
+</head>
+<body class="feature">
+<div id="topbar"></div>
+
+<main class="panel">
+    <h1>📊 Personal Safety Score</h1>
+    <p class="muted">Based on your quiz results and scam simulations.</p>
+    <div id="content"></div>
+</main>
+
+<script src="common.js"></script>
+<script src="app.js"></script>
+<script>
+    if (requireLogin()) {
+        renderTopbar("My Score");
+
+        const all = CS.get("cs_scores", []).filter(s => s.email === currentUser());
+        const quiz = all.filter(s => s.type === "quiz");
+        const sim = all.filter(s => s.type === "scenario");
+        const pct = s => Math.round(s.score / s.total * 100);
+        const avg = a => a.length ? Math.round(a.reduce((x, s) => x + pct(s), 0) / a.length) : null;
+
+        const qa = avg(quiz), sa = avg(sim);
+        const parts = [qa, sa].filter(v => v !== null);
+        const overall = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : null;
+        const best = quiz.length ? Math.max.apply(null, quiz.map(pct)) : null;
+
+        const el = document.getElementById("content");
+
+        if (overall === null) {
+            el.innerHTML = "<p>You haven't taken any quiz or scenario yet.</p>" +
+                '<a class="btn" href="quiz.html">Take the Quiz</a> <a class="btn secondary" href="scam-scenario.html">Try a Scenario</a>';
+        } else {
+            const level = overall >= 80 ? ["Cyber Safe Champion", "safe"]
+                : overall >= 60 ? ["Cyber Aware", "safe"]
+                : overall >= 40 ? ["Still Learning", "warn"]
+                : ["At Risk", "danger"];
+
+            const dash = v => v === null ? "-" : v + "%";
+            let html = '<div class="verdict ' + level[1] + '">Overall Safety Score: ' + overall + "/100 · " + level[0] + "</div>" +
+                '<div class="meter"><div class="meter-fill ' + level[1] + '" style="width:' + Math.max(overall, 4) + '%"></div></div>' +
+                '<div class="grid" style="margin-top:18px">' +
+                '<div class="stat"><b>' + dash(qa) + "</b>Quiz average (" + quiz.length + " attempts)</div>" +
+                '<div class="stat"><b>' + dash(best) + "</b>Best quiz score</div>" +
+                '<div class="stat"><b>' + dash(sa) + "</b>Scenario average (" + sim.length + " played)</div></div>" +
+                "<h3>History</h3><table><tr><th>Date</th><th>Activity</th><th>Score</th></tr>" +
+                all.slice().reverse().slice(0, 30).map(s =>
+                    "<tr><td>" + new Date(s.date).toLocaleString() + "</td><td>" + esc(s.type === "quiz" ? "Quiz" : "Scenario: " + s.name) +
+                    "</td><td>" + s.score + "/" + s.total + " (" + pct(s) + "%)</td></tr>").join("") +
+                "</table>" +
+                '<p style="margin-top:14px"><a class="btn" href="quiz.html">Take Quiz</a> <a class="btn secondary" href="scam-scenario.html">Play Scenario</a></p>';
+            el.innerHTML = html;
+        }
+    }
+</script>
+</body>
+</html>

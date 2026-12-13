@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenshot Scanner | CyberSathi</title>
+    <link rel="stylesheet" href="feature.css">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body class="feature">
+<div id="topbar"></div>
+
+<main class="panel">
+    <h1>📸 Screenshot Scanner</h1>
+    <p class="muted">Upload a screenshot of a suspicious chat, SMS or email. We read the text from the image on your device, then check it for scam signs.</p>
+
+    <input type="file" id="fileInput" accept="image/*" style="color:white">
+    <img id="preview" class="preview" alt="Screenshot preview">
+
+    <label for="lang">Language in the screenshot</label>
+    <select id="lang">
+        <option value="eng">English</option>
+        <option value="eng+hin">English + Hindi</option>
+    </select>
+
+    <button class="full" id="scanBtn" onclick="scan()">Extract Text and Check</button>
+    <p id="status" class="small muted"></p>
+
+    <label for="textOut">Extracted text (you can edit it, or paste text yourself)</label>
+    <textarea id="textOut" placeholder="Text from the screenshot will appear here..."></textarea>
+    <button class="secondary" onclick="analyzeText()">Re-check this text</button>
+
+    <div id="result"></div>
+</main>
+
+<script src="common.js"></script>
+<script src="tools.js"></script>
+<script src="app.js"></script>
+<script>
+    if (requireLogin()) renderTopbar("Screenshot Scanner");
+
+    const fileInput = document.getElementById("fileInput");
+    const preview = document.getElementById("preview");
+    const statusEl = document.getElementById("status");
+
+    fileInput.addEventListener("change", () => {
+        const f = fileInput.files[0];
+        if (!f) return;
+        preview.src = URL.createObjectURL(f);
+        preview.style.display = "block";
+    });
+
+    async function scan() {
+        const f = fileInput.files[0];
+        if (!f) { statusEl.innerText = "Please choose a screenshot first."; return; }
+
+        if (typeof Tesseract === "undefined") {
+            statusEl.innerText = "The text-reading engine could not load (check your internet connection). You can type or paste the text below instead.";
+            return;
+        }
+
+        const btn = document.getElementById("scanBtn");
+        btn.disabled = true;
+        statusEl.innerText = "Reading text... 0%";
+
+        try {
+            const out = await Tesseract.recognize(f, document.getElementById("lang").value, {
+                logger: m => {
+                    if (m.status === "recognizing text")
+                        statusEl.innerText = "Reading text... " + Math.round(m.progress * 100) + "%";
+                    else statusEl.innerText = "Preparing (" + m.status + ")...";
+                }
+            });
+            const text = (out.data.text || "").trim();
+            document.getElementById("textOut").value = text;
+            statusEl.innerText = text ? "Done. Review the text below." : "No readable text found in this image.";
+            trackUse("screenshot");
+            if (text) analyzeText(true);
+        } catch (err) {
+            statusEl.innerText = "Could not read the image. Try a clearer screenshot or paste the text below.";
+        }
+        btn.disabled = false;
+    }
+
+    function analyzeText(skipTrack) {
+        renderAnalysis(document.getElementById("result"),
+            analyzeMessage(document.getElementById("textOut").value), "screenshot");
+    }
+</script>
+</body>
+</html>

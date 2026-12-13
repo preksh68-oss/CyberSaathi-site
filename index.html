@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSaathi Login</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="common.js"></script>
+    <script src="app.js" defer></script>
+   
+</head>
+
+<body>
+
+<header>
+    <img src="logo.png" alt="CyberSathi Logo" class="logo">
+</header>
+
+<div class="login-container">
+
+    <h1>CyberSaathi</h1>
+
+    <p class="tagline">
+        Login Today, Guard Always
+    </p>
+
+    <form onsubmit="login(event)">
+        <input type="email" id="email"
+               placeholder="Enter Email" required>
+
+        <input type="password" id="password"
+               placeholder="Enter Password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="loginStatus"></p>
+
+    <button onclick="forgotPassword()">
+        Forgot Password?
+    </button>
+    <div id="resetBox" hidden style="margin-top:10px">
+        <form onsubmit="resetPassword(event)">
+            <input type="email" id="resetEmail" placeholder="Your registered email" required>
+            <input type="password" id="resetPassword" placeholder="New password" required>
+            <button type="submit">Reset Password</button>
+        </form>
+        <p id="resetStatus" style="font-weight:bold;margin-top:10px"></p>
+    </div>
+
+    <p>
+    Don't have an account?
+    <a href="signup.html">Sign Up</a>
+    </p>
+
+</div>
+
+<script>
+    // already logged in? go straight to the right page
+    (function () {
+        const u = localStorage.getItem("currentUser");
+        if (u) location.replace(u === "admin@cybersathi.com" ? "admin-dashboard.html" : "home.html");
+    })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSathi Home</title>
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <img src="logo.png" class="logo" alt="Logo">
+
+        <div class="hero-content">
+            <h1>Welcome to CyberSathi</h1>
+
+            <h3 id="welcomeUser"></h3>
+
+            <p>
+                Stay Safe Online. Detect Threats.
+                Learn Cybersecurity.
+            </p>
+
+            <button onclick="logout()">
+                Logout
+            </button>
+        </div>
+
+    </section>
+
+    <!-- Dashboard -->
+    <section class="dashboard-section">
+
+        <h2>Dashboard</h2>
+
+        <div class="dashboard">
+
+            <a class="card" href="url-checker.html">
+                <h3>🔗 URL Checker</h3>
+                <p>Detect phishing websites</p>
+            </a>
+
+            <a class="card" href="message-checker.html">
+                <h3>💬 Message Analyzer</h3>
+                <p>Analyze suspicious messages</p>
+            </a>
+
+            <a class="card" href="screenshot-scanner.html">
+                <h3>📸 Screenshot Scanner</h3>
+                <p>Extract and check text</p>
+            </a>
+
+            <a class="card" href="scam-scenario.html">
+                <h3>🎭 Scam Scenario</h3>
+                <p>Practice cyber safety</p>
+            </a>
+
+            <a class="card" href="quiz.html">
+                <h3>🧠 Cyber Quiz</h3>
+                <p>Test your knowledge</p>
+            </a>
+
+            <a class="card" href="score.html">
+                <h3>📊 My Score</h3>
+                <p>Track quiz performance</p>
+            </a>
+
+            <a class="card" href="feedback.html">
+                <h3>📝 Feedback</h3>
+                <p>Share suggestions</p>
+            </a>
+
+            <a class="card" id="adminCard" href="admin-dashboard.html" style="display:none">
+                <h3>🛠️ Admin Dashboard</h3>
+                <p>Manage content, quiz, feedback</p>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- News & Tips -->
+    <section class="info-section">
+        <h2>🚨 Cybercrime Alerts</h2>
+        <div class="info-grid" id="newsList"></div>
+
+        <h2>🛡️ Safety Tips</h2>
+        <div class="info-grid" id="tipList"></div>
+    </section>
+
+    <div class="helpline">
+        Been scammed? Call the National Cyber Crime Helpline <b>1930</b>
+        and report at <b>cybercrime.gov.in</b>. Act fast, and inform your bank immediately.
+    </div>
+
+    <script src="common.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+        if (requireLogin()) {
+            document.getElementById("welcomeUser").innerText =
+                "Logged in as: " + currentUser();
+
+            if (isAdmin()) {
+                document.getElementById("adminCard").style.display = "block";
+            }
+
+            const content = getContent();
+            const draw = (type, id) => {
+                const items = content.filter(c => c.type === type);
+                document.getElementById(id).innerHTML = items.length
+                    ? items.map(c =>
+                        '<div class="info-card ' + type + '"><h4>' + esc(c.title) + "</h4><p>" + esc(c.text) + "</p></div>"
+                    ).join("")
+                    : "<p>Nothing here yet.</p>";
+            };
+            draw("news", "newsList");
+            draw("tip", "tipList");
+        }
+    </script>
+
+</body>
+</html>

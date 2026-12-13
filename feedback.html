@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback | CyberSathi</title>
+    <link rel="stylesheet" href="feature.css">
+</head>
+<body class="feature">
+<div id="topbar"></div>
+
+<main class="panel">
+    <h1>📝 Feedback</h1>
+    <p class="muted">Tell us what's working and what we can improve.</p>
+
+    <form onsubmit="submitFeedback(event)">
+        <label>Your rating</label>
+        <div class="stars" id="stars"></div>
+
+        <label for="cat">Category</label>
+        <select id="cat">
+            <option>General</option>
+            <option>URL Checker</option>
+            <option>Message Analyzer</option>
+            <option>Screenshot Scanner</option>
+            <option>Scam Scenario</option>
+            <option>Quiz</option>
+            <option>Bug report</option>
+        </select>
+
+        <label for="msg">Your suggestion</label>
+        <textarea id="msg" placeholder="Write your feedback here..." required></textarea>
+
+        <button type="submit" class="full">Submit Feedback</button>
+    </form>
+    <p id="status" style="margin-top:12px;font-weight:bold"></p>
+</main>
+
+<script src="common.js"></script>
+<script src="app.js"></script>
+<script>
+    if (requireLogin()) renderTopbar("Feedback");
+
+    let rating = 0;
+    const starsEl = document.getElementById("stars");
+
+    function drawStars() {
+        starsEl.innerHTML = [1, 2, 3, 4, 5].map(n =>
+            '<button type="button" class="' + (n <= rating ? "on" : "") + '" onclick="setRating(' + n + ')">★</button>').join("");
+    }
+    function setRating(n) { rating = n; drawStars(); }
+    drawStars();
+
+    function submitFeedback(e) {
+        e.preventDefault();
+        const st = document.getElementById("status");
+        if (!rating) { st.style.color = "#ffb3b3"; st.innerText = "Please choose a star rating."; return; }
+
+        const list = CS.get("cs_feedback", []);
+        list.push({
+            id: uid(),
+            email: currentUser(),
+            rating: rating,
+            category: document.getElementById("cat").value,
+            message: document.getElementById("msg").value.trim(),
+            date: new Date().toISOString()
+        });
+        CS.set("cs_feedback", list);
+
+        st.style.color = "lightgreen";
+        st.innerText = "Thank you! Your feedback has been submitted.";
+        document.getElementById("msg").value = "";
+        rating = 0;
+        drawStars();
+    }
+</script>
+</body>
+</html>

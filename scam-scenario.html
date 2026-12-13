@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scam Scenario | CyberSathi</title>
+    <link rel="stylesheet" href="feature.css">
+</head>
+<body class="feature">
+<div id="topbar"></div>
+
+<main class="panel" id="stage"></main>
+
+<script src="common.js"></script>
+<script src="app.js"></script>
+<script>
+    if (requireLogin()) renderTopbar("Scam Scenario Simulation");
+
+    // p: 2 = safe choice, 1 = risky, 0 = dangerous
+    const C = (t, p, f) => ({ t: t, p: p, f: f });
+    const SCENARIOS = [
+        { icon: "🏦", title: "Fake bank KYC SMS", steps: [
+            { text: `You get an SMS: "Dear customer, your SBI account will be blocked today. Update KYC now: http://sbi-kyc-update.xyz". What do you do?`,
+              choices: [
+                C(`Click the link and update KYC quickly`, 0, `Dangerous. The link is a fake site built to steal your details. Banks do not send KYC links like this.`),
+                C(`Ignore the link and check with the bank's official app or branch`, 2, `Correct. Always verify through the official app or helpline printed on your card.`),
+                C(`Forward it to friends to warn them`, 1, `Well meant, but forwarding spreads the link. Report it instead and tell friends not to click.`) ] },
+            { text: `You clicked anyway. The page asks for your card number, CVV and an OTP that just arrived by SMS. What now?`,
+              choices: [
+                C(`Enter everything to avoid getting blocked`, 0, `That hands over full access to your money. Never enter an OTP on a page you reached through a message link.`),
+                C(`Close the page, enter nothing, and call the bank if you typed anything`, 2, `Correct. Stop immediately and block the card through the bank if any details were entered.`),
+                C(`Enter the card number but skip the OTP`, 0, `Card details alone can be misused. Do not enter anything on the fake page.`) ] },
+            { text: `Later you see an unknown debit of ₹9,999 in your bank app. What is your first move?`,
+              choices: [
+                C(`Wait a few days to see if it reverses`, 0, `Delay helps the scammer. Money is easiest to freeze in the first hour.`),
+                C(`Call the bank to block the card and account, then call 1930`, 2, `Correct. Block first, then report. Quick reporting can help freeze the money.`),
+                C(`Only change your email password`, 1, `Good habit, but it will not stop the card or account from being used. Contact the bank first.`) ] }
+        ]},
+        { icon: "📞", title: "Digital arrest video call", steps: [
+            { text: `A caller says he is a customs officer: a parcel in your name has illegal items. He asks you to join a video call right now.`,
+              choices: [
+                C(`Join the call and follow instructions`, 0, `This is the start of a 'digital arrest' scam. Real agencies do not interrogate or arrest people over video calls.`),
+                C(`Hang up. No agency arrests people through a video call`, 2, `Correct. Hang up and do not call back the number.`),
+                C(`Stay on the line but refuse to share personal details`, 1, `Safer, but staying on the call gives them time to pressure you. Disconnect.`) ] },
+            { text: `On the call, a uniformed 'officer' says you will be arrested unless you move ₹50,000 to a 'safe RBI account' for verification.`,
+              choices: [
+                C(`Transfer it to clear your name`, 0, `No authority asks for money to 'verify' you. The money would go straight to the scammers.`),
+                C(`End the call, talk to family and report on 1930 / cybercrime.gov.in`, 2, `Correct. Talking to someone you trust breaks the scammer's pressure.`),
+                C(`Negotiate a smaller amount`, 0, `Any payment is a loss. The 'case' is fake.`) ] },
+            { text: `After you hang up, the number keeps calling and sends a 'court notice' PDF showing your Aadhaar number. What do you do?`,
+              choices: [
+                C(`Pay to make them stop`, 0, `Paying never ends it. They will ask for more.`),
+                C(`Block the number, do not open files, keep screenshots and report on 1930`, 2, `Correct. Scammers often hold leaked personal data to look real. Evidence helps the police.`),
+                C(`Open the PDF to read the 'charges'`, 1, `Unknown files can carry malware. Do not open them.`) ] }
+        ]},
+        { icon: "📲", title: "UPI refund / QR trap", steps: [
+            { text: `You list a sofa on a resale site. A 'buyer' says he will pay advance and sends a QR code, asking you to scan it and enter your UPI PIN to receive the money.`,
+              choices: [
+                C(`Scan it and enter your PIN to get paid`, 0, `A PIN is only for sending money. Entering it here would debit your account.`),
+                C(`Refuse. Receiving money never needs a PIN or a QR scan`, 2, `Correct. Share your UPI ID only, and let the money arrive.`),
+                C(`Scan it but don't enter the PIN`, 1, `Better, but scanning unknown QR codes can still open a payment request. Don't scan at all.`) ] },
+            { text: `The buyer says 'payment failed' and sends a screenshot. He asks you to send ₹1 to 'reset' the transaction.`,
+              choices: [
+                C(`Send ₹1, it's tiny`, 0, `Small test payments are used to gain trust or trigger further requests. It is a trap.`),
+                C(`Block the buyer and report the profile on the platform`, 2, `Correct. Fake screenshots are easy to make; check only your own bank app.`),
+                C(`Share the OTP so he can 'fix' it`, 0, `Never share an OTP with anyone.`) ] },
+            { text: `A stranger calls: "I sent ₹5,000 to your number by mistake, please send it back." Your bank app shows no new credit.`,
+              choices: [
+                C(`Send ₹5,000 back right away`, 0, `Without a credit in your account you would simply be paying from your own money.`),
+                C(`Check your own bank statement. If nothing arrived, decline. If it did, ask your bank to reverse it`, 2, `Correct. Only your bank statement tells the truth, and genuine mistakes are reversed through banks.`),
+                C(`Send half as goodwill`, 0, `Any payment is a loss. Do not send anything.`) ] }
+        ]},
+        { icon: "💼", title: "Fake job offer", steps: [
+            { text: `A WhatsApp message from an unknown number says: "Earn ₹3,000 a day by liking videos. Work from home. Reply YES."`,
+              choices: [
+                C(`Reply YES to learn more`, 1, `Replying confirms your number is active and invites more pressure. Better to ignore.`),
+                C(`Ignore, block and report the number`, 2, `Correct. Genuine employers do not recruit this way.`),
+                C(`Join the group they send`, 0, `These groups are staffed by scammers and fake 'earners' to make the scheme look real.`) ] },
+            { text: `You joined earlier. After small payouts, you are told to deposit ₹10,000 to 'unlock' higher-paying tasks.`,
+              choices: [
+                C(`Deposit the money to get bigger payouts`, 0, `Classic task scam: small payouts build trust, then large deposits are taken and never returned.`),
+                C(`Stop, leave the group and report it on 1930`, 2, `Correct. Stop and report quickly, and keep screenshots as evidence.`),
+                C(`Deposit a smaller amount first`, 0, `Any deposit is lost, and they will ask for more.`) ] },
+            { text: `A 'recruiter' from the group messages you privately and asks for your Aadhaar, PAN and a selfie holding your ID "for registration".`,
+              choices: [
+                C(`Send everything, it is just registration`, 0, `Your documents can be used for identity theft and fake loans.`),
+                C(`Refuse and leave. Real employers verify documents only after a proper offer`, 2, `Correct. Never share ID documents with unknown people.`),
+                C(`Send only the Aadhaar`, 1, `Even one ID document can be misused. Do not share any.`) ] }
+        ]},
+        { icon: "💡", title: "Electricity disconnection threat", steps: [
+            { text: `An SMS says: "Your electricity will be disconnected tonight at 9:30 pm because last month's bill is unpaid. Call 98XXXXXX at once." Your bill was paid.`,
+              choices: [
+                C(`Call the number to avoid disconnection`, 1, `Calling puts you straight in front of the scammer. Check your bill another way.`),
+                C(`Check the bill on the official provider app or website and ignore the SMS`, 2, `Correct. Utilities give notice well in advance and never use personal mobile numbers.`),
+                C(`Click the link in the SMS to pay`, 0, `The link leads to a fake payment page.`) ] },
+            { text: `You called anyway. The 'officer' asks you to install a 'support app' (AnyDesk) so he can update your meter details.`,
+              choices: [
+                C(`Install it and follow his steps`, 0, `Remote apps give him control of your phone, including your banking apps.`),
+                C(`Refuse, hang up and block the number`, 2, `Correct. Never install remote-access apps for someone who calls you.`),
+                C(`Install it but do not open your bank app`, 0, `He can still see your screen, read OTP messages and guide you into mistakes.`) ] },
+            { text: `He now says to pay a ₹10 'verification fee' through a link he sends.`,
+              choices: [
+                C(`Pay ₹10, it's small`, 0, `The page can also capture your card or UPI details and trigger larger payments.`),
+                C(`Stop and report the number on 1930 or cybercrime.gov.in`, 2, `Correct. Report so the number can be blocked.`),
+                C(`Ask to speak to his supervisor`, 1, `The 'supervisor' is another scammer. Just disconnect.`) ] }
+        ]},
+        { icon: "🎁", title: "Lottery and prize message", steps: [
+            { text: `A WhatsApp message says: "Congratulations! You won ₹25,00,000 in a lucky draw. Pay a ₹5,000 processing fee to claim."`,
+              choices: [
+                C(`Pay the fee, it's small compared to the prize`, 0, `Real prizes never need you to pay first. This is an advance-fee scam.`),
+                C(`Ignore it. You never entered a draw`, 2, `Correct. You cannot win something you never entered.`),
+                C(`Reply asking for proof`, 1, `They will send forged certificates. Replying only keeps the conversation going.`) ] },
+            { text: `They send a certificate with a famous brand logo and say you must also pay ₹15,000 as 'tax' before the money is released.`,
+              choices: [
+                C(`Pay the tax to get the prize`, 0, `Tax is never collected by a stranger's personal account. More demands will follow.`),
+                C(`Stop and block. Logos and certificates are easy to fake`, 2, `Correct. Look-alike documents prove nothing.`),
+                C(`Pay half now and half later`, 0, `Any payment is lost, and they will keep asking.`) ] },
+            { text: `They say: "Do not tell your family or bank, or the prize will be cancelled."`,
+              choices: [
+                C(`Keep it secret as asked`, 0, `Secrecy is a classic pressure tactic. Tell people you trust.`),
+                C(`Show the messages to family, then block and report`, 2, `Correct. Scammers want you isolated because others can spot the fraud.`),
+                C(`Tell only a close friend, but still pay`, 0, `Paying is the mistake. Do not pay.`) ] }
+        ]},
+        { icon: "👥", title: "Friend in urgent need", steps: [
+            { text: `A friend messages on social media: "Emergency! Please send ₹10,000 to this number, will return tonight."`,
+              choices: [
+                C(`Send the money right away`, 0, `Hacked accounts are used to ask the friend's contacts for money.`),
+                C(`Call the friend on their known number to confirm`, 2, `Correct. Always verify through a different channel.`),
+                C(`Reply asking some questions`, 1, `The scammer may answer using the chat history. A phone call is safer.`) ] },
+            { text: `You find that your friend's account was hacked, and other people are getting the same message. What do you do?`,
+              choices: [
+                C(`Ignore it, it is not your problem`, 0, `Others may lose money. Spread the warning.`),
+                C(`Warn mutual friends, report the account on the platform and tell your friend`, 2, `Correct. Reporting helps the platform recover the account.`),
+                C(`Send ₹500 just to help`, 0, `The money goes to the scammer.`) ] },
+            { text: `Later you get a call. It sounds exactly like your brother, saying he is in trouble and needs ₹20,000 now.`,
+              choices: [
+                C(`Send the money, it is clearly his voice`, 0, `AI voice cloning can copy a voice from a short clip.`),
+                C(`Hang up and call your brother back on his saved number, or use a family code word`, 2, `Correct. Verify using a number you already have.`),
+                C(`Ask where he is`, 1, `A scammer can invent an answer. Call back instead.`) ] }
+        ]},
+        { icon: "📱", title: "Instant loan app", steps: [
+            { text: `An ad says: "Instant loan up to ₹50,000. No documents. Install the app now."`,
+              choices: [
+                C(`Install the app and apply`, 0, `Many loan apps are illegal and abuse personal data.`),
+                C(`Check whether the lender is RBI-regulated, or apply through your own bank`, 2, `Correct. Use only registered lenders and apps listed by official sources.`),
+                C(`Install it but deny all permissions`, 1, `Better, but the app still collects details and pushes high-interest loans.`) ] },
+            { text: `The app asks for access to your contacts, gallery and SMS before it gives you the loan.`,
+              choices: [
+                C(`Allow everything to get the loan`, 0, `They use contacts and photos to threaten and shame borrowers later.`),
+                C(`Deny, uninstall the app and walk away`, 2, `Correct. A loan app does not need your gallery or contacts.`),
+                C(`Allow contacts only`, 0, `Contacts are the main tool used to pressure borrowers.`) ] },
+            { text: `You took ₹5,000, and now agents send abusive messages and threaten to send morphed photos to your contacts unless you pay ₹20,000.`,
+              choices: [
+                C(`Pay ₹20,000 to stop it`, 0, `Paying does not end it. They will demand more.`),
+                C(`Do not pay. Save evidence, tell your contacts, and report on 1930 and the police`, 2, `Correct. Harassment by loan apps is a crime, and evidence helps the police.`),
+                C(`Delete your phone data`, 1, `Deleting evidence makes it harder to prove the harassment.`) ] }
+        ]}
+    ];
+
+    const stage = document.getElementById("stage");
+    let cur = null, step = 0, pts = 0;
+
+    function showMenu() {
+        stage.innerHTML = "<h1>🎭 Scam Scenario Simulation</h1>" +
+            '<p class="muted">Practise responding to realistic scams. Pick a scenario and choose what you would do.</p>' +
+            '<div class="grid">' + SCENARIOS.map((s, i) =>
+                '<div class="tile" onclick="start(' + i + ')"><div style="font-size:34px">' + s.icon + "</div><h3>" + esc(s.title) + "</h3></div>"
+            ).join("") + "</div>";
+    }
+
+    function start(i) { cur = SCENARIOS[i]; step = 0; pts = 0; showStep(); }
+
+    function showStep() {
+        const s = cur.steps[step];
+        stage.innerHTML =
+            "<h1>" + cur.icon + " " + esc(cur.title) + "</h1>" +
+            '<div class="progress"><div style="width:' + (step / cur.steps.length * 100) + '%"></div></div>' +
+            '<p class="small muted">Step ' + (step + 1) + " of " + cur.steps.length + "</p>" +
+            '<div class="story">' + esc(s.text) + "</div>" +
+            s.choices.map((c, i) => '<button class="opt" onclick="choose(' + i + ')">' + esc(c.t) + "</button>").join("") +
+            '<div id="fb"></div>';
+    }
+
+    function choose(i) {
+        const c = cur.steps[step].choices[i];
+        pts += c.p;
+        const btns = stage.querySelectorAll(".opt");
+        btns.forEach((b, j) => {
+            b.disabled = true;
+            const p = cur.steps[step].choices[j].p;
+            if (j === i) b.classList.add(p === 2 ? "good" : p === 1 ? "ok" : "bad");
+            else if (p === 2) b.classList.add("good");
+        });
+        const last = step === cur.steps.length - 1;
+        document.getElementById("fb").innerHTML =
+            '<div class="feedback">' + esc(c.f) + "</div>" +
+            '<button onclick="' + (last ? "finish()" : "next()") + '">' + (last ? "See result" : "Next →") + "</button>";
+    }
+
+    function next() { step++; showStep(); }
+
+    function finish() {
+        const max = cur.steps.length * 2;
+        const pct = Math.round(pts / max * 100);
+        addScore({ type: "scenario", name: cur.title, score: pts, total: max });
+        const msg = pct === 100 ? "Perfect! You handled this like a pro."
+            : pct >= 50 ? "Good effort. Try again for a perfect score."
+            : "This scam could have cost you.Be alert";
+        stage.innerHTML = "<h1>Result: " + esc(cur.title) + "</h1>" +
+            '<div class="verdict ' + (pct >= 75 ? "safe" : pct >= 50 ? "warn" : "danger") + '">You scored ' + pts + "/" + max + " (" + pct + "%)</div>" +
+            "<p style='margin-top:14px'>" + msg + "</p>" +
+            '<button onclick="start(' + SCENARIOS.indexOf(cur) + ')">Play again</button>' +
+            '<button class="secondary" onclick="showMenu()">Other scenarios</button>' +
+            '<a class="btn secondary" href="score.html">My Score</a>';
+    }
+
+    showMenu();
+</script>
+</body>
+</html>

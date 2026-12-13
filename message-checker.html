@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Analyzer | CyberSathi</title>
+    <link rel="stylesheet" href="feature.css">
+</head>
+<body class="feature">
+<div id="topbar"></div>
+
+<main class="panel">
+    <h1>💬 Message Analyzer</h1>
+    <p class="muted">Paste an SMS, WhatsApp message or email text to see if it shows common scam patterns.</p>
+
+    <form onsubmit="checkMsg(event)">
+        <textarea id="msgInput" placeholder="Paste the suspicious message here..." required></textarea>
+        <button type="submit" class="full">Analyze Message</button>
+    </form>
+
+    <div id="result"></div>
+</main>
+
+<script src="common.js"></script>
+<script src="tools.js"></script>
+<script src="app.js"></script>
+<script>
+    if (requireLogin()) renderTopbar("Message Analyzer");
+
+    function checkMsg(e) {
+        e.preventDefault();
+        trackUse("message");
+        renderAnalysis(document.getElementById("result"),
+            analyzeMessage(document.getElementById("msgInput").value), "message");
+    }
+</script>
+</body>
+</html>

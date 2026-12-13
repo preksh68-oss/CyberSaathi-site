@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Quiz | CyberSathi</title>
+    <link rel="stylesheet" href="feature.css">
+</head>
+<body class="feature">
+<div id="topbar"></div>
+
+<main class="panel" id="stage"></main>
+
+<script src="common.js"></script>
+<script src="app.js"></script>
+<script>
+    if (requireLogin()) renderTopbar("Cyber Safety Quiz");
+
+    const stage = document.getElementById("stage");
+    let questions = [], idx = 0, score = 0;
+
+    function shuffle(a) {
+        a = a.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function intro() {
+        const n = getQuiz().length;
+        stage.innerHTML = "<h1>🧠 Cyber Safety Quiz</h1>" +
+            '<p class="muted">Test your knowledge with multiple-choice questions. Your score is saved to My Score.</p>' +
+            (n ? "<p>" + n + " questions are ready.</p><button class='full' onclick='begin()'>Start Quiz</button>"
+               : "<p>No questions available yet. Please check back later.</p>");
+    }
+
+    function begin() {
+        questions = shuffle(getQuiz());
+        idx = 0; score = 0;
+        show();
+    }
+
+    function show() {
+        const q = questions[idx];
+        stage.innerHTML =
+            '<div class="progress"><div style="width:' + (idx / questions.length * 100) + '%"></div></div>' +
+            '<p class="small muted">Question ' + (idx + 1) + " of " + questions.length + "</p>" +
+            '<div class="question">' + esc(q.q) + "</div>" +
+            q.options.map((o, i) => '<button class="opt" onclick="pick(' + i + ')">' + esc(o) + "</button>").join("") +
+            '<div id="fb"></div>';
+    }
+
+    function pick(i) {
+        const q = questions[idx];
+        const ok = i === q.answer;
+        if (ok) score++;
+        stage.querySelectorAll(".opt").forEach((b, j) => {
+            b.disabled = true;
+            if (j === q.answer) b.classList.add("good");
+            else if (j === i) b.classList.add("bad");
+        });
+        const last = idx === questions.length - 1;
+        document.getElementById("fb").innerHTML =
+            '<div class="feedback"><b>' + (ok ? "✅ Correct!" : "❌ Not quite.") + "</b> " + esc(q.explain || "") + "</div>" +
+            '<button onclick="' + (last ? "finish()" : "next()") + '">' + (last ? "See result" : "Next →") + "</button>";
+    }
+
+    function next() { idx++; show(); }
+
+    function finish() {
+        const pct = Math.round(score / questions.length * 100);
+        addScore({ type: "quiz", name: "Cyber Safety Quiz", score: score, total: questions.length });
+        const cls = pct >= 70 ? "safe" : pct >= 40 ? "warn" : "danger";
+        const msg = pct >= 90 ? "Excellent! You're a Cyber Safety Champion."
+            : pct >= 70 ? "Great job! You know your way around online safety."
+            : pct >= 40 ? "Not bad. Review the explanations and try again."
+            : "You're at risk. Read the safety tips on the dashboard and retake the quiz.";
+        stage.innerHTML = "<h1>Quiz Complete</h1>" +
+            '<div class="verdict ' + cls + '">You scored ' + score + "/" + questions.length + " (" + pct + "%)</div>" +
+            "<p style='margin-top:14px'>" + msg + "</p>" +
+            '<button onclick="begin()">Retake Quiz</button>' +
+            '<a class="btn secondary" href="score.html">My Score</a>';
+    }
+
+    intro();
+</script>
+</body>
+</html>

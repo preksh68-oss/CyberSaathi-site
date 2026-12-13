@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CyberSathi</title>
+    <link rel="stylesheet" href="feature.css">
+</head>
+
+<body class="feature">
+<div id="topbar"></div>
+
+<main class="panel wide">
+
+    <h1>Admin Dashboard</h1>
+    <p class="muted">Manage website content, quiz questions and user feedback.</p>
+
+    <div class="tabs">
+        <button class="tabbtn" data-tab="content" onclick="showTab('content')">Manage Content</button>
+        <button class="tabbtn" data-tab="quiz" onclick="showTab('quiz')">Manage Quiz</button>
+        <button class="tabbtn" data-tab="feedback" onclick="showTab('feedback')">View Feedback</button>
+        <button class="tabbtn" data-tab="reports" onclick="showTab('reports')">Reports</button>
+        <a class="btn secondary" href="home.html">View user site</a>
+    </div>
+
+    <!-- CONTENT -->
+    <section class="tab" id="tab-content">
+        <h2>News &amp; Safety Tips</h2>
+        <p class="muted small">Items appear on the user home page.</p>
+        <select id="cType"><option value="news">Cybercrime alert / news</option><option value="tip">Safety tip</option></select>
+        <input type="text" id="cTitle" placeholder="Title">
+        <textarea id="cText" placeholder="Text" style="min-height:90px"></textarea>
+        <button onclick="addContent()">Add Item</button>
+        <div id="contentList"></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="tab" id="tab-quiz">
+        <h2>Quiz Questions</h2>
+        <input type="text" id="qText" placeholder="Question">
+        <input type="text" id="qo0" placeholder="Option A">
+        <input type="text" id="qo1" placeholder="Option B">
+        <input type="text" id="qo2" placeholder="Option C">
+        <input type="text" id="qo3" placeholder="Option D">
+        <select id="qAns">
+            <option value="0">Correct answer: A</option>
+            <option value="1">Correct answer: B</option>
+            <option value="2">Correct answer: C</option>
+            <option value="3">Correct answer: D</option>
+        </select>
+        <input type="text" id="qExp" placeholder="Explanation shown after answering (optional)">
+        <button onclick="addQuestion()">Add Question</button>
+        <button class="secondary" data-del="reset">Restore default questions</button>
+        <div id="quizList"></div>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section class="tab" id="tab-feedback">
+        <h2>User Feedback</h2>
+        <div id="feedbackList"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="tab" id="tab-reports">
+        <h2>Reports</h2>
+        <div id="reportBody"></div>
+    </section>
+
+</main>
+
+<script src="common.js"></script>
+<script src="app.js"></script>
+<script>
+   
+
+    // pop-up dialogs are blocked on hosted pages, so confirmation and messages are built into the page
+    function flash(m) {
+        let f = document.getElementById("flash");
+        if (!f) {
+            f = document.createElement("div");
+            f.id = "flash";
+            f.className = "verdict warn";
+            document.querySelector("main").insertBefore(f, document.querySelector(".tabs"));
+        }
+        f.textContent = m;
+        clearTimeout(flash.t);
+        flash.t = setTimeout(() => f.remove(), 4000);
+    }
+
+    document.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-del]");
+        if (!b) return;
+        if (!b.dataset.armed) {
+            b.dataset.armed = "1";
+            b.dataset.label = b.textContent;
+            b.textContent = "Click again to confirm";
+            setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = b.dataset.label; } }, 3000);
+            return;
+        }
+        const k = b.dataset.del, id = b.dataset.id;
+        if (k === "content") delContent(id);
+        else if (k === "quiz") delQuestion(id);
+        else if (k === "feedback") delFeedback(id);
+        else if (k === "reset") resetQuiz();
+    });
+
+    const render = { content: renderContent, quiz: renderQuiz, feedback: renderFeedback, reports: renderReports };
+
+    function showTab(name) {
+        document.querySelectorAll(".tab").forEach(t => { t.style.display = t.id === "tab-" + name ? "block" : "none"; });
+        document.querySelectorAll(".tabbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+        render[name]();
+    }
+
+    // ----- Content -----
+    function renderContent() {
+        const list = getContent();
+        document.getElementById("contentList").innerHTML = list.length ? list.map(c =>
+            '<div class="item"><div class="row"><div><span class="badge ' + c.type + '">' + c.type + "</span><b>" + esc(c.title) + "</b><p style='margin-top:6px'>" +
+            esc(c.text) + '</p></div><button class="danger-btn sm" data-del="content" data-id="' + c.id + '">Delete</button></div></div>').join("")
+            : "<p>No items yet.</p>";
+    }
+    function addContent() {
+        const title = document.getElementById("cTitle").value.trim();
+        const text = document.getElementById("cText").value.trim();
+        if (!title || !text) { flash("Please enter a title and text."); return; }
+        const list = getContent();
+        list.unshift({ id: uid(), type: document.getElementById("cType").value, title: title, text: text });
+        CS.set("cs_content", list);
+        document.getElementById("cTitle").value = "";
+        document.getElementById("cText").value = "";
+        renderContent();
+    }
+    function delContent(id) {
+        CS.set("cs_content", getContent().filter(c => c.id !== id));
+        renderContent();
+    }
+
+    // ----- Quiz -----
+    function renderQuiz() {
+        const list = getQuiz();
+        document.getElementById("quizList").innerHTML = "<p class='muted'>" + list.length + " questions</p>" + list.map((q, n) =>
+            '<div class="item"><div class="row"><div><b>' + (n + 1) + ". " + esc(q.q) + "</b><ul style='margin:6px 0 0 20px'>" +
+            q.options.map((o, i) => "<li>" + (i === q.answer ? "✅ " : "") + esc(o) + "</li>").join("") +
+            '</ul></div><button class="danger-btn sm" data-del="quiz" data-id="' + q.id + '">Delete</button></div></div>').join("");
+    }
+    function addQuestion() {
+        const q = document.getElementById("qText").value.trim();
+        const opts = [0, 1, 2, 3].map(i => document.getElementById("qo" + i).value.trim());
+        if (!q || opts.some(o => !o)) { flash("Please fill the question and all four options."); return; }
+        const list = getQuiz();
+        list.push({ id: uid(), q: q, options: opts, answer: parseInt(document.getElementById("qAns").value, 10),
+                    explain: document.getElementById("qExp").value.trim() });
+        CS.set("cs_quiz", list);
+        ["qText", "qo0", "qo1", "qo2", "qo3", "qExp"].forEach(id => document.getElementById(id).value = "");
+        renderQuiz();
+    }
+    function delQuestion(id) {
+        CS.set("cs_quiz", getQuiz().filter(q => q.id !== id));
+        renderQuiz();
+    }
+    function resetQuiz() {
+        CS.set("cs_quiz", DEFAULT_QUIZ);
+        renderQuiz();
+    }
+
+    // ----- Feedback -----
+    function renderFeedback() {
+        const list = CS.get("cs_feedback", []).slice().reverse();
+        document.getElementById("feedbackList").innerHTML = list.length ? list.map(f =>
+            '<div class="item"><div class="row"><div><b>' + esc(f.email) + "</b> · " + esc(f.category) +
+            ' · <span style="color:#ffc107">' + "★".repeat(f.rating) + "</span><br><span class='small muted'>" +
+            new Date(f.date).toLocaleString() + "</span><p style='margin-top:6px'>" + esc(f.message) +
+            '</p></div><button class="danger-btn sm" data-del="feedback" data-id="' + f.id + '">Delete</button></div></div>').join("")
+            : "<p>No feedback received yet.</p>";
+    }
+    function delFeedback(id) {
+        CS.set("cs_feedback", CS.get("cs_feedback", []).filter(f => f.id !== id));
+        renderFeedback();
+    }
+
+    // ----- Reports -----
+    function renderReports() {
+        const users = Object.keys(CS.get("users", {})).filter(e => e !== ADMIN_EMAIL);
+        const scores = CS.get("cs_scores", []);
+        const fb = CS.get("cs_feedback", []);
+        const act = CS.get("cs_activity", {});
+        const pct = s => Math.round(s.score / s.total * 100);
+        const avg = a => a.length ? Math.round(a.reduce((x, s) => x + pct(s), 0) / a.length) + "%" : "-";
+        const quiz = scores.filter(s => s.type === "quiz");
+        const sim = scores.filter(s => s.type === "scenario");
+        const rating = fb.length ? (fb.reduce((a, f) => a + f.rating, 0) / fb.length).toFixed(1) : "-";
+
+        const stat = (n, l) => '<div class="stat"><b>' + n + "</b>" + l + "</div>";
+        let html = '<div class="grid">' +
+            stat(users.length, "Registered users") +
+            stat(quiz.length, "Quiz attempts") + stat(avg(quiz), "Average quiz score") +
+            stat(sim.length, "Scenarios played") + stat(avg(sim), "Average scenario score") +
+            stat(fb.length, "Feedback received") + stat(rating, "Average rating") + "</div>" +
+            "<h3>Tool usage</h3><div class='grid'>" +
+            stat(act.url || 0, "URL checks") + stat(act.message || 0, "Messages analyzed") +
+            stat(act.screenshot || 0, "Screenshots scanned") + "</div>" +
+            "<h3>Users</h3>";
+
+        html += users.length ? "<table><tr><th>Email</th><th>Quiz attempts</th><th>Best quiz</th><th>Scenarios</th></tr>" +
+            users.map(e => {
+                const q = quiz.filter(s => s.email === e), sc = sim.filter(s => s.email === e);
+                return "<tr><td>" + esc(e) + "</td><td>" + q.length + "</td><td>" +
+                    (q.length ? Math.max.apply(null, q.map(pct)) + "%" : "-") + "</td><td>" + sc.length + "</td></tr>";
+            }).join("") + "</table>" : "<p>No users have registered yet.</p>";
+
+        document.getElementById("reportBody").innerHTML = html;
+    }
+        // ----- start -----
+    if (requireLogin(true)) {
+        renderTopbar("Admin Dashboard");
+        showTab("content");
+    }
+
+</script>
+</body>
+</html>

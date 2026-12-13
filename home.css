@@ -1,0 +1,184 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f5f7fa;
+}
+
+/* Hero Section */
+
+.hero{
+    height:40vh;
+    min-height:280px;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,0.5),
+        rgba(0,0,0,0.5)
+    ),
+    url("cybersecurity.jpg");
+
+    background-size:cover;
+    background-position:center;
+    background-color:#06122b;
+
+    position:relative;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:white;
+    text-align:center;
+}
+
+/* Logo */
+
+.logo{
+    position:absolute;
+    top:20px;
+    right:20px;
+    width:90px;
+    background:white;
+    border-radius:10px;
+    padding:2px;
+}
+
+/* Welcome Text */
+
+.hero-content h1{
+    font-size:3rem;
+    margin-bottom:10px;
+}
+
+.hero-content p{
+    font-size:1.2rem;
+}
+
+.hero-content h3{
+    font-weight:normal;
+    margin-bottom:10px;
+    opacity:0.9;
+}
+
+.hero-content button{
+    margin-top:15px;
+    padding:10px 26px;
+    border:none;
+    border-radius:8px;
+    background:#0077ff;
+    color:white;
+    cursor:pointer;
+}
+
+.hero-content button:hover{
+    background:#0056d6;
+}
+
+/* Dashboard */
+
+.dashboard-section{
+    padding:40px;
+    max-width:1200px;
+    margin:0 auto;
+}
+
+.dashboard-section h2{
+    text-align:center;
+    margin-bottom:30px;
+    color:#003566;
+}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    display:block;
+    color:inherit;
+    text-decoration:none;
+    background:white;
+    border-radius:15px;
+    padding:25px;
+    text-align:center;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card h3{
+    margin-top:10px;
+    margin-bottom:10px;
+    color:#003566;
+}
+
+.card p{
+    color:#555;
+}
+
+/* News & tips */
+
+.info-section{
+    padding:0 40px 40px;
+    max-width:1200px;
+    margin:0 auto;
+}
+
+.info-section h2{
+    color:#003566;
+    margin:20px 0 16px;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:16px;
+}
+
+.info-card{
+    background:white;
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.08);
+    border-left:5px solid #0077ff;
+}
+
+.info-card.tip{
+    border-left-color:#00905f;
+}
+
+.info-card h4{
+    color:#003566;
+    margin-bottom:6px;
+}
+
+.info-card p{
+    color:#555;
+    line-height:1.5;
+    font-size:14px;
+}
+
+.helpline{
+    margin:10px 40px 40px;
+    max-width:1120px;
+    padding:18px 22px;
+    background:#003566;
+    color:white;
+    border-radius:12px;
+    text-align:center;
+    line-height:1.6;
+}
+
+@media (min-width:1280px){
+    .helpline{margin-left:auto;margin-right:auto}
+}

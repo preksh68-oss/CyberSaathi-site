@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSathi Sign Up</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="common.js"></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <img src="logo.png" alt="CyberSathi Logo" class="logo">
+    </header>
+
+    <div class="login-container">
+
+        <h1>CyberSathi</h1>
+
+        <p class="tagline">
+            Create Account, Stay Secure
+        </p>
+
+        <form onsubmit="signup(event)">
+
+            <input
+                type="email"
+                id="signupEmail"
+                placeholder="Enter Email"
+                required>
+
+            <input
+                type="password"
+                id="signupPassword"
+                placeholder="Create Password"
+                minlength="8"
+                required>
+
+            <p style="font-size:12px;color:white;text-align:left;margin:10px 0;">
+                ✅ Minimum 8 characters<br>
+                ✅ One Capital Letter (A-Z)<br>
+                ✅ One Small Letter (a-z)<br>
+                ✅ One Number (0-9)
+            </p>
+
+            <button type="submit">
+                Sign Up
+            </button>
+
+        </form>
+
+        <p id="signupStatus"></p>
+
+        <p>
+            Already have an account?
+            <a href="index.html">Login</a>
+        </p>
+
+    </div>
+
+</body>
+</html>
